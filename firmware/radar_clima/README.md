@@ -1,19 +1,41 @@
-# Radar del clima — adorno de tinta electrónica
+# Radar del clima — adorno de tinta electrónica para la heladera
 
-Un adorno para la mesa o el estante: el radar de lluvia de tu zona y la temperatura, en la misma placa **Heltec Wireless Paper** del Pocket Tarot, pero en horizontal.
+El radar de lluvia de tu zona, la temperatura y las **alertas oficiales del SMN** en una placa **Heltec Wireless Paper** (la misma del Pocket Tarot), en horizontal y a batería.
+
+## Qué muestra
 
 - **Izquierda:** el mapa del radar centrado en tu ciudad (la cruz), con anillos a ~50 y ~100 km. La lluvia débil se ve como puntitos, la moderada como trama y la fuerte en negro.
-- **Derecha:** la temperatura, cómo está el cielo, si llueve cerca y la hora de la última actualización.
-- Se actualiza solo **cada 10 minutos**. Apretando el botón **PRG** se actualiza al toque.
-- Entre actualizaciones duerme. Si se corta el Wi-Fi, la pantalla queda con el último dato y reintenta a los 2 minutos.
+- **Derecha, normal:** la temperatura grande, cómo está el cielo, si llueve cerca y la hora de la última actualización.
+- **Derecha, con alerta:** el panel pasa a **negro** con *¡ALERTA!*, el tipo (granizo, tormentas, viento, lluvias, calor extremo…), el nivel del SMN (amarillo, naranja o rojo) y hasta qué hora rige.
 
-**Datos:** radar de [RainViewer](https://www.rainviewer.com) (gratis para uso personal) y temperatura de [Open-Meteo](https://open-meteo.com) (gratis, sin registro).
+## Cómo se comporta
+
+- Se actualiza solo cada **15 minutos**, y cada **10** mientras hay una alerta vigente.
+- **Botón PRG:** actualiza al toque y **anima el radar de la última hora**, cuadro por cuadro, para ver para dónde van las nubes.
+- **Cuando aparece una alerta nueva** para tu departamento, anima el radar, cambia al panel de alerta y te manda **un aviso al celu**.
+- Entre actualizaciones duerme. Si se corta el Wi-Fi, queda la última imagen y reintenta a los 2 minutos.
+
+## De dónde salen los datos
+
+- **Alertas:** el feed oficial del Servicio Meteorológico Nacional (CAP, licencia CC BY 4.0). Para los avisos de corto plazo busca tu departamento por nombre. Para las alertas generales, que vienen como una zona dibujada en el mapa, calcula si tu ciudad cae adentro.
+- **Radar:** Weather data by [RainViewer](https://www.rainviewer.com) (gratis para uso personal).
+- **Temperatura:** [Open-Meteo](https://open-meteo.com) (gratis, sin registro).
+
+> El adorno muestra los avisos del SMN tal como salen. No reemplaza las indicaciones oficiales: ante una alerta naranja o roja, seguí lo que diga el SMN.
 
 ## Qué necesitás
 
-- Una placa Heltec Wireless Paper (la misma que la del Pocket Tarot)
-- Cable USB-C de datos y, para dejarlo fijo, un cargador de celu
+- Una placa Heltec Wireless Paper
+- Una **batería LiPo de 3.7 V con conector de 1.25 mm**. Con una de 1000 mAh debería durar unas 3 semanas por carga (es una estimación). Se recarga enchufando la placa por USB-C.
 - Tu Wi-Fi de 2.4 GHz (la placa no se conecta a redes de 5 GHz)
+- Para la heladera: una carcasa impresa en 3D con imanes, o un imán plano pegado atrás
+
+## Avisos al celu (ntfy)
+
+1. Instalá la app gratis **ntfy** (Android o iPhone).
+2. Inventá un nombre difícil de adivinar, por ejemplo `radar-laurita-8k2q`. Cualquiera que lo sepa puede leer esos avisos.
+3. En la app tocá **+** y suscribite a ese nombre.
+4. Ponelo en `config.h`, en `NTFY_TEMA`.
 
 ## Cargar el programa
 
@@ -27,14 +49,15 @@ Si ya cargaste el Pocket Tarot, los pasos 1 y 2 ya los tenés hechos.
    - **PNGdec** (Larry Bank)
    - **ArduinoJson** (Benoit Blanchon)
 3. Abrí `radar_clima/radar_clima.ino`.
-4. En la pestaña **config.h**, completá el nombre y la clave de tu Wi-Fi. Si querés otra ciudad, cambiá también el nombre, la latitud y la longitud (las sacás de Google Maps: clic derecho sobre el lugar).
+4. En la pestaña **config.h**, completá tu Wi-Fi y el tema de ntfy. Para otra ciudad, cambiá también la latitud y la longitud (clic derecho en Google Maps), la provincia y el departamento.
 5. En el `.ino`, dejá sin `//` solo la línea de tu versión de placa (V1.1, V1.1.1 o V1.2, impresa atrás).
 6. Elegí la placa **Wireless Paper** y el puerto, y tocá **Upload**.
 
-Si la pantalla queda dada vuelta, cambiá `#define GIRO 1` por `3`.
+La primera vez tarda un poco más, porque revisa todos los avisos publicados por el SMN.
 
 ## Si algo no anda
 
-- **Dice "SIN RADAR":** RainViewer no tenía datos para tu zona en ese momento. En Argentina el radar a veces se corta. La temperatura se sigue mostrando igual.
-- **No cambia nunca:** revisá el nombre y la clave del Wi-Fi en `config.h`, y que la red sea de 2.4 GHz.
-- **Para ver qué está pasando:** abrí *Tools → Serial Monitor* con la placa conectada.
+- **Queda dado vuelta:** cambiá `#define GIRO 1` por `3` en el `.ino`.
+- **Dice "RADAR NO DISPONIBLE":** RainViewer no tenía datos para tu zona en ese momento. En Argentina el radar a veces se corta. La temperatura y las alertas siguen funcionando.
+- **No cambia nunca:** revisá el Wi-Fi en `config.h` y que la red sea de 2.4 GHz.
+- **Para ver qué está pasando:** *Tools → Serial Monitor* con la placa conectada.

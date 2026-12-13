@@ -67,11 +67,11 @@ void texto(const char *s, int x, int y, int esc = 1, bool v = true) {
   while (*s) { letra(sigCP(s), x, y, esc, v); x += ADV * esc; }
 }
 // Centra un texto dentro de [x0, x1]
-void centrarEn(const char *s, int x0, int x1, int y, int esc = 1) {
-  texto(s, x0 + (x1 - x0 + 1 - anchoTexto(s, esc)) / 2, y, esc);
+void centrarEn(const char *s, int x0, int x1, int y, int esc = 1, bool v = true) {
+  texto(s, x0 + (x1 - x0 + 1 - anchoTexto(s, esc)) / 2, y, esc, v);
 }
 // Escribe en varios renglones centrados dentro de [x0, x1]. Devuelve la y siguiente.
-int parrafo(const char *t, int x0, int x1, int y) {
+int parrafo(const char *t, int x0, int x1, int y, bool v = true) {
   char linea[64] = "", palabra[64];
   const char *p = t;
   int maxW = x1 - x0 + 1;
@@ -84,9 +84,9 @@ int parrafo(const char *t, int x0, int x1, int y) {
     char prueba[130];
     snprintf(prueba, sizeof prueba, linea[0] ? "%s %s" : "%s%s", linea, palabra);
     if (anchoTexto(prueba, 1) <= maxW || !linea[0]) { strncpy(linea, prueba, 63); linea[63] = 0; }
-    else { centrarEn(linea, x0, x1, y); y += 11; strcpy(linea, palabra); }
+    else { centrarEn(linea, x0, x1, y, 1, v); y += 11; strcpy(linea, palabra); }
   }
-  if (linea[0]) { centrarEn(linea, x0, x1, y); y += 11; }
+  if (linea[0]) { centrarEn(linea, x0, x1, y, 1, v); y += 11; }
   return y;
 }
 
@@ -97,6 +97,16 @@ uint8_t nivel[RS][RS];
 bool hayRadar = false;
 
 void radarLimpiar() { memset(nivel, 0, sizeof nivel); hayRadar = false; }
+
+// Guarda / recupera un cuadro del radar en 3600 bytes (2 bits por píxel)
+const int CUADRO_BYTES = RS * RS / 4;
+void empaquetar(uint8_t *dst) {
+  memset(dst, 0, CUADRO_BYTES);
+  for (int i = 0; i < RS * RS; i++) dst[i >> 2] |= (nivel[i / RS][i % RS] & 3) << ((i & 3) * 2);
+}
+void desempaquetar(const uint8_t *src) {
+  for (int i = 0; i < RS * RS; i++) nivel[i / RS][i % RS] = (src[i >> 2] >> ((i & 3) * 2)) & 3;
+}
 
 // Clasifica un color del radar (esquema "Universal Blue" de RainViewer)
 inline uint8_t clasificar(uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
@@ -166,6 +176,13 @@ struct Datos {
   int codigo;
   bool esDeDia;
   char hora[6];          // "10:40"
+  // alerta del SMN vigente para la ciudad
+  bool alerta;
+  char alTipo[20];       // "GRANIZO"
+  char alNivel[12];      // "NARANJA"
+  char alHasta[6];       // "18:00"
+  // etiqueta del cuadro durante la animación ("-40 MIN", "AHORA"); vacía = ninguna
+  char etiqueta[12];
 };
 
 void pantalla(const Datos &d) {
@@ -189,24 +206,45 @@ void pantalla(const Datos &d) {
     centrarEn("SIN RADAR", MX, MX + RS - 1, MY + 74);
   }
 
+  if (d.etiqueta[0]) {                              // cuadro de la animación
+    int w = anchoTexto(d.etiqueta, 1) + 6;
+    fillRect(MX + 2, MY + RS - 15, MX + 2 + w, MY + RS - 3, false);
+    rect(MX + 2, MY + RS - 15, MX + 2 + w, MY + RS - 3);
+    texto(d.etiqueta, MX + 5, MY + RS - 14);
+  }
+
   // Datos (derecha)
   const int X0 = RS + 4, X1 = FW - 2;
+  char temp[12];
+  if (d.hayTemp) snprintf(temp, sizeof temp, "%d°", (int)lroundf(d.temp)); else strcpy(temp, "--");
+
+  if (d.alerta) {
+    // ── Panel de ALERTA: letras blancas sobre negro ──
+    fillRect(X0 - 1, 0, FW - 1, FH - 1, true);
+    centrarEn("¡ALERTA!", X0, X1, 2, 2, false);
+    int y = 26;
+    if (anchoTexto(d.alTipo, 2) <= X1 - X0) { centrarEn(d.alTipo, X0, X1, y, 2, false); y += 22; }
+    else y = parrafo(d.alTipo, X0, X1, y + 4, false) + 4;
+    char lin[32];
+    snprintf(lin, sizeof lin, "NIVEL %s", d.alNivel); centrarEn(lin, X0, X1, y, 1, false); y += 12;
+    if (d.alHasta[0]) { snprintf(lin, sizeof lin, "HASTA LAS %s", d.alHasta); centrarEn(lin, X0, X1, y, 1, false); }
+    for (int x = X0 + 14; x <= X1 - 14; x++) px(x, 84, false);
+    snprintf(lin, sizeof lin, "AHORA %s", temp); centrarEn(lin, X0, X1, 90, 1, false);
+    char act[24]; snprintf(act, sizeof act, "ACT. %s · SMN", d.hora);
+    centrarEn(act, X0, X1, 109, 1, false);
+    return;
+  }
+
   // nombre de la ciudad, recortado si no entra
   char ciudad[48]; const char *q = d.ciudad; int k = 0, n = 0, maxL = (X1 - X0 + 2) / ADV;
   while (*q && n < maxL && k < 44) { const char *ini = q; sigCP(q); while (ini < q) ciudad[k++] = *ini++; n++; }
   ciudad[k] = 0;
   centrarEn(ciudad, X0, X1, 2);
-  if (d.hayTemp) {
-    char t[12];
-    snprintf(t, sizeof t, "%d°", (int)lroundf(d.temp));
-    centrarEn(t, X0, X1, 2, 4);                     // grande (x4)
-  } else {
-    centrarEn("--", X0, X1, 2, 4);
-  }
+  centrarEn(temp, X0, X1, 2, 4);                    // grande (x4)
   int y = parrafo(d.hayTemp ? descripcion(d.codigo, d.esDeDia) : "SIN DATOS", X0, X1, 54);
   hline(X0 + 14, X1 - 14, y + 2);
   const char *estado[] = {"SIN LLUVIA EN EL RADAR", "LLUVIA EN LA ZONA", "LLUVIA CERCA", "LLUEVE ACÁ"};
-  y = parrafo(hayRadar ? estado[lluviaCerca()] : "RADAR NO DISPONIBLE", X0, X1, y + 7);
+  parrafo(hayRadar ? estado[lluviaCerca()] : "RADAR NO DISPONIBLE", X0, X1, y + 7);
   char act[24];
   snprintf(act, sizeof act, "ACT. %s", d.hora);
   centrarEn(act, X0, X1, 109);
