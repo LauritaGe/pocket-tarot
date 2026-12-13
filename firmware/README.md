@@ -1,0 +1,47 @@
+# Pocket Tarot — versión física
+
+El oráculo de bolsillo en una placa **Heltec Wireless Paper**: un ESP32-S3 con pantalla de tinta electrónica de 2.13" (122 × 250 px) que viene soldada de fábrica. No hace falta soldar nada.
+
+- **Toque corto** en el botón: carta → relato → otra carta
+- **Mantener** el botón: vuelve al inicio
+- Entre toque y toque la placa duerme y casi no gasta batería. La tinta sigue mostrando la carta igual.
+
+Las 22 cartas, el dorso y la tipografía son bitmaps en hexadecimal (`datos.h`), los mismos dibujos de la app web.
+
+## Qué necesitás
+
+| Qué | Para qué |
+| --- | --- |
+| Heltec Wireless Paper | La placa con la pantalla y el botón |
+| Cable USB-C **de datos** | Cargar el programa (uno solo de carga no sirve) |
+| Batería LiPo 3.7 V con conector de 1.25 mm (opcional) | Para usarlo sin cable. Antes de enchufarla, confirmá que el rojo coincida con el + de la placa |
+
+## Cargar el programa (una sola vez)
+
+1. **Instalá Arduino IDE 2** desde arduino.cc/en/software.
+2. **Agregá las placas Heltec:** en *File → Preferences*, en *Additional boards manager URLs*, pegá:
+   ```
+   https://github.com/Heltec-Aaron-Lee/WiFi_Kit_series/releases/latest/download/package_heltec_esp32_index.json
+   ```
+   Después, en *Tools → Board → Boards Manager*, buscá **Heltec ESP32** e instalalo.
+3. **Instalá la librería de la pantalla:** en *Tools → Manage Libraries*, buscá **heltec-eink-modules** (de Todd Herbert) e instalala.
+   Si no aparece, bajá el ZIP desde github.com/todd-herbert/heltec-eink-modules y agregalo con *Sketch → Include Library → Add .ZIP Library*.
+4. **Abrí** `pocket_tarot/pocket_tarot.ino`. Los otros dos archivos se abren solos en pestañas.
+5. **Elegí tu versión de placa:** está impresa atrás (V1.1, V1.1.1 o V1.2). En el `.ino`, dejá sin `//` solo la línea de tu versión. Si no la encontrás, probá de a una.
+6. **Conectá la placa**, elegí en *Tools → Board* la **Wireless Paper** y el puerto en *Tools → Port*.
+7. Tocá **Upload** (la flecha →).
+   Si falla al subir: mantené apretado **PRG**, tocá **RST**, soltá PRG y volvé a intentar.
+
+Al terminar aparece *POCKET TAROT*, después *HOLA*, y queda esperando el botón **PRG**.
+
+## Si algo no anda
+
+- **La pantalla queda dada vuelta:** en el `.ino` cambiá `#define GIRO 0` por `2`.
+- **No hace nada al apretar:** apretá **RST** una vez para reiniciar.
+- **Quedan restos de la imagen anterior:** es normal en la tinta electrónica durante el barajado. La carta final sale con refresco completo y queda limpia.
+
+## Archivos
+
+- `pocket_tarot.ino` — el programa: botón, sueño profundo y flujo de pantallas
+- `pantalla.h` — el motor de dibujo (marco, cartas, texto con tildes, girar invertidas)
+- `datos.h` — dibujos en hex, tipografía y los textos de las 22 cartas

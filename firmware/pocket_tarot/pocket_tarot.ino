@@ -1,0 +1,99 @@
+// ─────────────────────────────────────────────────────────────
+//  POCKET TAROT — los 22 Arcanos Mayores en tinta electrónica
+//  Placa: Heltec Wireless Paper (ESP32-S3 + e-ink 2.13", 122 x 250)
+//
+//  Toque corto en el botón: carta → relato → otra carta
+//  Mantener apretado:       vuelve al inicio
+//
+//  Entre toque y toque la placa duerme (sueño profundo) y casi
+//  no gasta batería. El e-ink sigue mostrando la carta igual.
+// ─────────────────────────────────────────────────────────────
+
+#include <heltec-eink-modules.h>
+#include "esp_sleep.h"
+#include "driver/rtc_io.h"
+#include "pantalla.h"
+
+// ▸ PASO 1: dejá sin // SOLO la línea de tu versión de placa
+//   (la versión está impresa en la parte de atrás; ver README)
+EInkDisplay_WirelessPaperV1_1 display;
+// EInkDisplay_WirelessPaperV1_1_1 display;
+// EInkDisplay_WirelessPaperV1_2 display;
+// EInkDisplay_WirelessPaperV1 display;
+
+#define BOTON        0      // botón "PRG" de la placa
+#define MANTENER_MS  700    // cuánto hay que mantener para volver al inicio
+#define GIRO         0      // si la pantalla queda dada vuelta, probá con 2
+
+// Lo que tiene que recordar mientras duerme
+RTC_DATA_ATTR uint8_t estado = 0;      // 0 inicio · 1 carta · 2 relato
+RTC_DATA_ATTR uint8_t carta = 0;
+RTC_DATA_ATTR bool invertida = false;
+
+// Manda el framebuffer completo a la pantalla
+void mostrar() {
+  display.clearMemory();
+  display.drawBitmap(0, 0, pt::fb, pt::FW, pt::FH, BLACK, WHITE);
+  display.update();
+}
+
+// Animación de barajado con refresco rápido
+void barajar() {
+  const int8_t pasos[] = {-22, 16, -10, 5};
+  display.fastmodeOn();
+  for (int k = 0; k < 4; k++) {
+    pt::pantallaBarajando(pasos[k], k);
+    mostrar();
+  }
+  display.fastmodeOff();   // la carta sale con refresco completo: imagen limpia
+}
+
+void sacarCarta() {
+  barajar();
+  carta = esp_random() % 22;
+  invertida = esp_random() & 1;
+  pt::pantallaCarta(carta, invertida);
+  mostrar();
+  estado = 1;
+}
+
+void dormir() {
+  while (digitalRead(BOTON) == LOW) delay(10);   // esperar a que sueltes el botón
+  delay(60);
+  Platform::prepareToSleep();                     // apaga la pantalla y la radio
+  rtc_gpio_pullup_en((gpio_num_t)BOTON);
+  esp_sleep_enable_ext0_wakeup((gpio_num_t)BOTON, 0);  // despierta al apretar
+  esp_deep_sleep_start();
+}
+
+void setup() {
+  pinMode(BOTON, INPUT_PULLUP);
+  display.setRotation(GIRO);
+
+  // Primer encendido (o al conectar la batería): saluda
+  if (esp_sleep_get_wakeup_cause() != ESP_SLEEP_WAKEUP_EXT0) {
+    pt::pantallaLogo();   mostrar();
+    delay(1500);
+    pt::pantallaInicio(); mostrar();
+    estado = 0;
+    dormir();
+  }
+
+  // Despertó por el botón: ¿toque corto o mantenido?
+  unsigned long t0 = millis();
+  while (digitalRead(BOTON) == LOW && millis() - t0 < MANTENER_MS) delay(10);
+  bool mantenido = digitalRead(BOTON) == LOW;
+
+  if (mantenido) {
+    pt::pantallaInicio(); mostrar();
+    estado = 0;
+  } else if (estado == 1) {
+    pt::pantallaRelato(carta, invertida); mostrar();
+    estado = 2;
+  } else {
+    sacarCarta();
+  }
+  dormir();
+}
+
+void loop() {}   // nunca llega acá: siempre vuelve a dormir
