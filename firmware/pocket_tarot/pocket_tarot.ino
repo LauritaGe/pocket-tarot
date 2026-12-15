@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────
 //  POCKET TAROT — los 22 Arcanos Mayores en tinta electrónica
-//  Placa: Heltec Wireless Paper (ESP32-S3 + e-ink 2.13", 122 x 250)
+//  Placa: Heltec Vision Master E213 V1.1 (ESP32-S3 + e-ink 2.13", 122 x 250)
 //
 //  Toque corto en el botón: carta → relato → otra carta
 //  Mantener apretado:       vuelve al inicio
@@ -14,14 +14,14 @@
 #include "driver/rtc_io.h"
 #include "pantalla.h"
 
-// ▸ PASO 1: dejá sin // SOLO la línea de tu versión de placa
-//   (la versión está impresa en la parte de atrás; ver README)
-EInkDisplay_WirelessPaperV1_1 display;
-// EInkDisplay_WirelessPaperV1_1_1 display;
-// EInkDisplay_WirelessPaperV1_2 display;
-// EInkDisplay_WirelessPaperV1 display;
+// ▸ Placa: Heltec Vision Master E213 V1.1 (lo dice la serigrafía de atrás)
+EInkDisplay_VisionMasterE213V1_1 display;
+// Si tenés otra placa, usá una de estas en lugar de la de arriba:
+// EInkDisplay_VisionMasterE213 display;        // Vision Master E213 V1.0
+// EInkDisplay_WirelessPaperV1_1 display;       // Wireless Paper V1.1
+// EInkDisplay_WirelessPaperV1_1_1 display;     // Wireless Paper V1.1.1
 
-#define BOTON        0      // botón "PRG" de la placa
+#define BOTON        21     // botón "21" de la Vision Master (en la Wireless Paper: 0)
 #define MANTENER_MS  700    // cuánto hay que mantener para volver al inicio
 #define GIRO         0      // si la pantalla queda dada vuelta, probá con 2
 

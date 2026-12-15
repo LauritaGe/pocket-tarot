@@ -1,11 +1,11 @@
 // ─────────────────────────────────────────────────────────────
 //  RADAR DEL CLIMA — adorno de tinta electrónica para la heladera
-//  Placa: Heltec Wireless Paper (ESP32-S3 + e-ink 2.13", 250 x 122)
+//  Placa: Heltec Vision Master E213 V1.1 (ESP32-S3 + e-ink 2.13", 250 x 122)
 //
 //  · Radar de lluvia de la zona (RainViewer) y temperatura (Open-Meteo)
 //  · Alertas oficiales del SMN para tu departamento: la pantalla pasa a
 //    ALERTA en negro y te llega un aviso al celu (app ntfy)
-//  · Botón PRG: actualiza y anima el radar de la última hora
+//  · Botón 21: actualiza y anima el radar de la última hora
 //  · Entre actualizaciones duerme, para que la batería dure semanas
 //
 //  Librerías (Tools → Manage Libraries):
@@ -27,13 +27,14 @@
 #include "decodificar.h"
 #include "alertas.h"
 
-// ▸ Dejá sin // SOLO la línea de tu versión de placa (está impresa atrás)
-EInkDisplay_WirelessPaperV1_1 display;
-// EInkDisplay_WirelessPaperV1_1_1 display;
-// EInkDisplay_WirelessPaperV1_2 display;
-// EInkDisplay_WirelessPaperV1 display;
+// ▸ Placa: Heltec Vision Master E213 V1.1 (lo dice la serigrafía de atrás)
+EInkDisplay_VisionMasterE213V1_1 display;
+// Si tenés otra placa, usá una de estas en lugar de la de arriba:
+// EInkDisplay_VisionMasterE213 display;        // Vision Master E213 V1.0
+// EInkDisplay_WirelessPaperV1_1 display;       // Wireless Paper V1.1
+// EInkDisplay_WirelessPaperV1_1_1 display;     // Wireless Paper V1.1.1
 
-#define BOTON  0     // botón PRG
+#define BOTON  21    // botón "21" de la Vision Master (en la Wireless Paper: 0)
 #define GIRO   1     // horizontal; si queda dado vuelta, probá con 3
 #define ZOOM   7     // 7 = unos 260 km de lado (es el máximo del radar)
 

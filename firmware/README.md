@@ -1,6 +1,6 @@
 # Pocket Tarot — versión física
 
-El oráculo de bolsillo en una placa **Heltec Wireless Paper**: un ESP32-S3 con pantalla de tinta electrónica de 2.13" (122 × 250 px) que viene soldada de fábrica. No hace falta soldar nada.
+El oráculo de bolsillo en una placa **Heltec Vision Master E213** (V1.1): un ESP32-S3 con pantalla de tinta electrónica de 2.13" (122 × 250 px) que viene soldada de fábrica. No hace falta soldar nada.
 
 - **Toque corto** en el botón: carta → relato → otra carta
 - **Mantener** el botón: vuelve al inicio
@@ -12,7 +12,7 @@ Las 22 cartas, el dorso y la tipografía son bitmaps en hexadecimal (`datos.h`),
 
 | Qué | Para qué |
 | --- | --- |
-| Heltec Wireless Paper | La placa con la pantalla y el botón |
+| Heltec Vision Master E213 | La placa con la pantalla y los botones |
 | Cable USB-C **de datos** | Cargar el programa (uno solo de carga no sirve) |
 | Batería LiPo 3.7 V con conector de 1.25 mm (opcional) | Para usarlo sin cable. Antes de enchufarla, confirmá que el rojo coincida con el + de la placa |
 
@@ -27,12 +27,12 @@ Las 22 cartas, el dorso y la tipografía son bitmaps en hexadecimal (`datos.h`),
 3. **Instalá la librería de la pantalla:** en *Tools → Manage Libraries*, buscá **heltec-eink-modules** (de Todd Herbert) e instalala.
    Si no aparece, bajá el ZIP desde github.com/todd-herbert/heltec-eink-modules y agregalo con *Sketch → Include Library → Add .ZIP Library*.
 4. **Abrí** `pocket_tarot/pocket_tarot.ino`. Los otros dos archivos se abren solos en pestañas.
-5. **Elegí tu versión de placa:** está impresa atrás (V1.1, V1.1.1 o V1.2). En el `.ino`, dejá sin `//` solo la línea de tu versión. Si no la encontrás, probá de a una.
-6. **Conectá la placa**, elegí en *Tools → Board* la **Wireless Paper** y el puerto en *Tools → Port*.
+5. **Placa:** el `.ino` ya viene para la **Vision Master E213 V1.1**. Si tenés otra (V1.0 o una Wireless Paper), cambiá la línea `EInkDisplay_...` por la que corresponda, que están listadas abajo de esa.
+6. **Conectá la placa**, elegí en *Tools → Board* la **Vision Master E213** y el puerto en *Tools → Port*.
 7. Tocá **Upload** (la flecha →).
-   Si falla al subir: mantené apretado **PRG**, tocá **RST**, soltá PRG y volvé a intentar.
+   Si falla al subir: mantené apretado **BOOT**, tocá **RST**, soltá BOOT y volvé a intentar.
 
-Al terminar aparece *POCKET TAROT*, después *HOLA*, y queda esperando el botón **PRG**.
+Al terminar aparece *POCKET TAROT*, después *HOLA*, y queda esperando el botón **21**.
 
 ## Si algo no anda
 

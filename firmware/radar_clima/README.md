@@ -1,6 +1,6 @@
 # Radar del clima — adorno de tinta electrónica para la heladera
 
-El radar de lluvia de tu zona, la temperatura y las **alertas oficiales del SMN** en una placa **Heltec Wireless Paper** (la misma del Pocket Tarot), en horizontal y a batería.
+El radar de lluvia de tu zona, la temperatura y las **alertas oficiales del SMN** en una placa **Heltec Vision Master E213** (la misma del Pocket Tarot), en horizontal y a batería.
 
 ## Qué muestra
 
@@ -11,7 +11,7 @@ El radar de lluvia de tu zona, la temperatura y las **alertas oficiales del SMN*
 ## Cómo se comporta
 
 - Se actualiza solo cada **15 minutos**, y cada **10** mientras hay una alerta vigente.
-- **Botón PRG:** actualiza al toque y **anima el radar de la última hora**, cuadro por cuadro, para ver para dónde van las nubes.
+- **Botón 21:** actualiza al toque y **anima el radar de la última hora**, cuadro por cuadro, para ver para dónde van las nubes.
 - **Cuando aparece una alerta nueva** para tu departamento, anima el radar, cambia al panel de alerta y te manda **un aviso al celu**.
 - Entre actualizaciones duerme. Si se corta el Wi-Fi, queda la última imagen y reintenta a los 2 minutos.
 
@@ -25,7 +25,7 @@ El radar de lluvia de tu zona, la temperatura y las **alertas oficiales del SMN*
 
 ## Qué necesitás
 
-- Una placa Heltec Wireless Paper
+- Una placa Heltec Vision Master E213
 - Una **batería LiPo de 3.7 V con conector de 1.25 mm**. Con una de 1000 mAh debería durar unas 3 semanas por carga (es una estimación). Se recarga enchufando la placa por USB-C.
 - Tu Wi-Fi de 2.4 GHz (la placa no se conecta a redes de 5 GHz)
 - Para la heladera: una carcasa impresa en 3D con imanes, o un imán plano pegado atrás
@@ -50,8 +50,8 @@ Si ya cargaste el Pocket Tarot, los pasos 1 y 2 ya los tenés hechos.
    - **ArduinoJson** (Benoit Blanchon)
 3. Abrí `radar_clima/radar_clima.ino`.
 4. En la pestaña **config.h**, completá tu Wi-Fi y el tema de ntfy. Para otra ciudad, cambiá también la latitud y la longitud (clic derecho en Google Maps), la provincia y el departamento.
-5. En el `.ino`, dejá sin `//` solo la línea de tu versión de placa (V1.1, V1.1.1 o V1.2, impresa atrás).
-6. Elegí la placa **Wireless Paper** y el puerto, y tocá **Upload**.
+5. El `.ino` ya viene para la **Vision Master E213 V1.1**. Si tenés otra placa, cambiá la línea `EInkDisplay_...` por la que corresponda.
+6. Elegí la placa **Vision Master E213** y el puerto, y tocá **Upload**.
 
 La primera vez tarda un poco más, porque revisa todos los avisos publicados por el SMN.
 
