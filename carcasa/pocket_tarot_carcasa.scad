@@ -43,6 +43,8 @@ holgura = 0.3;             // aire entre la placa y la carcasa
 ajuste  = 0.15;            // aire del encastre de la tapa (más chico = más duro)
 radio   = 3.0;             // esquinas redondeadas
 reborde = 2.4;             // cuánto entra la tapa adentro del frente
+sello_radio = 11.0;        // tamaño del sello de la estrella en la tapa
+sello_prof  = 0.8;         // profundidad del grabado
 
 $fn = 48;
 
@@ -121,10 +123,11 @@ module tapa() {
           translate([1.2, 1.2, -0.1]) rect_redondo(int_largo - 2 * ajuste - 2.4, int_ancho - 2 * ajuste - 2.4, reborde + 1, 0.8);
         }
     }
-    // estrella grabada por fuera (como el dorso de las cartas)
-    translate([ext_largo / 2, ext_ancho / 2, -0.01]) linear_extrude(0.6) difference() {
-      estrella(9, 3);
-      circle(r = 1.2);
+    // sello grabado por fuera: la estrella de ocho puntas del dorso de las cartas,
+    // dentro de un anillo. Trazos de al menos 0.9 mm para que salga bien impresa.
+    translate([ext_largo / 2, ext_ancho / 2, -0.01]) linear_extrude(sello_prof) {
+      difference() { circle(r = sello_radio); circle(r = sello_radio - 1.0); }
+      difference() { estrella(sello_radio - 2.4, (sello_radio - 2.4) * 0.42); circle(r = 1.3); }
     }
   }
 }
