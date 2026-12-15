@@ -57,10 +57,38 @@ void sacarCarta() {
   estado = 1;
 }
 
+// Deja la placa lista para dormir gastando lo mínimo:
+// pone a dormir la radio LoRa (que no usamos) y corta la energía de la pantalla.
+// (Adaptado de Platform::prepareToSleep de heltec-eink-modules, que en la
+//  Vision Master no existe.)
+void prepararSueno() {
+  digitalWrite(PIN_LORA_NSS, HIGH);
+  digitalWrite(PIN_LORA_SCK, LOW);
+  digitalWrite(PIN_LORA_MOSI, LOW);
+  pinMode(PIN_LORA_NSS, OUTPUT);
+  pinMode(PIN_LORA_SCK, OUTPUT);
+  pinMode(PIN_LORA_MOSI, OUTPUT);
+  digitalWrite(PIN_LORA_NSS, LOW);
+  shiftOut(PIN_LORA_MOSI, PIN_LORA_SCK, MSBFIRST, 0x84);   // SX1262: dormir
+  shiftOut(PIN_LORA_MOSI, PIN_LORA_SCK, MSBFIRST, 0x04);
+  digitalWrite(PIN_LORA_NSS, HIGH);
+
+  Platform::VExtOff();                                      // apaga la pantalla
+
+  pinMode(PIN_LORA_NRST, ANALOG);
+  pinMode(PIN_LORA_BUSY, ANALOG);
+  pinMode(PIN_LORA_SCK, ANALOG);
+  pinMode(PIN_LORA_MISO, ANALOG);
+  pinMode(PIN_LORA_MOSI, ANALOG);
+  pinMode(PIN_LORA_NSS, OUTPUT);
+  digitalWrite(PIN_LORA_NSS, HIGH);
+  gpio_hold_en((gpio_num_t)PIN_LORA_NSS);
+}
+
 void dormir() {
   while (digitalRead(BOTON) == LOW) delay(10);   // esperar a que sueltes el botón
   delay(60);
-  Platform::prepareToSleep();                     // apaga la pantalla y la radio
+  prepararSueno();                     // apaga la pantalla y la radio
   rtc_gpio_pullup_en((gpio_num_t)BOTON);
   esp_sleep_enable_ext0_wakeup((gpio_num_t)BOTON, 0);  // despierta al apretar
   esp_deep_sleep_start();
