@@ -27,6 +27,8 @@ AJUSTES ÚTILES EN EL .scad
 - boton_toque (0): si al apretar la pestaña el botón 21 no responde, subir a 0.3
 
 DETALLES
-- El botón 21 (barajar) se aprieta con la pestaña flexible del costado.
-- RST y BOOT quedan como agujeritos: se aprietan con la punta de un clip.
+- Un solo botón a la vista: la pastilla del costado (barajar). Es parte de una
+  pestaña flexible que, al apretarla, toca el botón 21 de la placa.
+- RST y BOOT quedan tapados: solo se usan para cargar programas, abriendo la tapa.
+  Si se quieren agujeritos para un clip, en el .scad poner agujeritos = 2.2
 - Medidas finales: 70.6 × 34.8 × 19 mm (con batería) · 70.6 × 34.8 × 13 mm (sin batería)

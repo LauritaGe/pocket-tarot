@@ -30,7 +30,11 @@ boot_x    = 5.7;
 botones_altura = 4.3;      // desde la cara de la pantalla hasta el centro de los botones
 boton_toque = 0.0;         // 0 = el taquito llega justo al canto de la placa. Si al apretar
                            // la pestaña el botón no responde, probá con 0.3 o 0.5
-agujeritos = 2.2;          // RST y BOOT: agujeros para apretar con un clip
+agujeritos = 0;            // RST y BOOT: 0 = ocultos (se usan solo para cargar programas,
+                           // abriendo la tapa). Poné 2.2 para tener agujeritos de clip
+boton_largo = 7.0;         // botón de barajar: pastilla que sobresale del costado
+boton_ancho = 4.2;
+boton_sobresale = 1.6;
 
 // ===== Batería (detrás de la placa) =====
 bateria_espacio = 6.0;     // 503035 = 5 mm de alto + 1 de aire. 0 = sin batería
@@ -68,6 +72,10 @@ module rect_redondo(l, a, h, r) {
 function desde_usb(d) = pared + holgura + placa_largo - d;
 function z_placa(d)   = frente + d;   // altura medida desde la cara de la pantalla
 
+module pastilla(l, a) {   // rectángulo con puntas redondas, centrado
+  hull() for (x = [-(l - a) / 2, (l - a) / 2]) translate([x, 0]) circle(d = a);
+}
+
 module estrella(r1, r2, n = 8) {
   polygon([for (i = [0 : 2 * n - 1]) let(r = i % 2 == 0 ? r1 : r2, a = 90 + i * 180 / n) [r * cos(a), r * sin(a)]]);
 }
@@ -93,7 +101,8 @@ module frente() {
     translate([ext_largo - pared - 1, ext_ancho / 2 + usb_corrimiento - usb_ancho / 2, z_placa(usb_altura) - usb_alto / 2])
       cube([pared + 2, usb_ancho, usb_alto]);
     // RST y BOOT: agujeritos
-    for (d = [rst_x, boot_x]) translate([desde_usb(d), -1, bz]) rotate([-90, 0, 0]) cylinder(d = agujeritos, h = pared + 2);
+    if (agujeritos > 0)
+      for (d = [rst_x, boot_x]) translate([desde_usb(d), -1, bz]) rotate([-90, 0, 0]) cylinder(d = agujeritos, h = pared + 2);
     // ranura en U alrededor de la pestaña del botón 21: la bisagra queda lejos
     // del USB y la punta libre justo sobre el botón, para que flexione bien
     translate([bx - tab_l + 3, -1, bz - tab_h / 2]) difference() {
@@ -103,11 +112,13 @@ module frente() {
     // muesca para abrir la tapa con la uña
     translate([ext_largo / 2 - 5, -1, alto_frente - 1.2]) cube([10, pared + 2, 1.3]);
   }
-  // botón de barajar: almohadilla con rayitas por fuera y taco por dentro
-  translate([bx - 3, -0.6, bz - 1.8]) difference() {
-    cube([6, 0.6, 3.6]);
-    for (i = [0 : 2]) translate([1.2 + i * 1.8, -0.01, -0.01]) cube([0.5, 0.3, 3.62]);
-  }
+  // botón de barajar: pastilla redondeada que sobresale, con el borde suavizado
+  // (va sobre la parte que se mueve de la pestaña, sin tapar la ranura)
+  translate([bx - 2, 0.01, bz]) rotate([90, 0, 0])
+    hull() {
+      linear_extrude(boton_sobresale - 0.5) pastilla(boton_largo, boton_ancho);
+      linear_extrude(boton_sobresale) pastilla(boton_largo - 1.0, boton_ancho - 1.0);
+    }
   translate([bx, pared - 0.01, bz]) rotate([-90, 0, 0]) cylinder(d = 2.6, h = max(0.2, holgura + boton_toque - 0.1));
 }
 
