@@ -3,7 +3,8 @@
 El oráculo de bolsillo en una placa **Heltec Vision Master E213** (V1.1): un ESP32-S3 con pantalla de tinta electrónica de 2.13" (122 × 250 px) que viene soldada de fábrica. No hace falta soldar nada.
 
 - **Toque corto** en el botón: carta → relato → otra carta
-- **Mantener** el botón: vuelve al inicio
+- **Mantener 1 segundo**: vuelve a HOLA
+- **Mantener 3 segundos**: vuelve a POCKET TAROT (inicio total)
 - Entre toque y toque la placa duerme y casi no gasta batería. La tinta sigue mostrando la carta igual.
 
 Las 22 cartas, el dorso y la tipografía son bitmaps en hexadecimal (`datos.h`), los mismos dibujos de la app web.

@@ -22,7 +22,8 @@ EInkDisplay_VisionMasterE213 display;
 // EInkDisplay_WirelessPaperV1_1_1 display;     // Wireless Paper V1.1.1
 
 #define BOTON        21     // botón "21" de la Vision Master (en la Wireless Paper: 0)
-#define MANTENER_MS  700    // cuánto hay que mantener para volver al inicio
+#define MANTENER_MS  700    // mantener ~1 s: vuelve a HOLA
+#define REINICIO_MS  3000   // mantener ~3 s: vuelve a POCKET TAROT (inicio total)
 #define GIRO         0      // si la pantalla queda dada vuelta, probá con 2
 
 // Lo que tiene que recordar mientras duerme
@@ -119,6 +120,13 @@ void setup() {
   if (mantenido) {
     pt::pantallaInicio(); mostrar();
     estado = 0;
+    // ¿Lo seguís manteniendo? A los 3 s: inicio total con el logo
+    while (digitalRead(BOTON) == LOW && millis() - t0 < REINICIO_MS) delay(10);
+    if (digitalRead(BOTON) == LOW) {
+      pt::pantallaLogo();   mostrar();
+      delay(1500);
+      pt::pantallaInicio(); mostrar();
+    }
   } else if (estado == 1) {
     pt::pantallaRelato(carta, invertida); mostrar();
     estado = 2;
