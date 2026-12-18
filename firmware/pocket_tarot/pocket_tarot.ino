@@ -40,6 +40,10 @@ void mostrar() {
 // Animación de barajado con refresco rápido
 void barajar() {
   const int8_t pasos[] = {-22, 16, -10, 5};
+  // Primer cuadro con refresco completo: borra los restos de la pantalla
+  // anterior (al despertar, el refresco rápido no sabe qué había antes)
+  pt::pantallaBarajando(0, 0);
+  mostrar();
   display.fastmodeOn();
   for (int k = 0; k < 4; k++) {
     pt::pantallaBarajando(pasos[k], k);
