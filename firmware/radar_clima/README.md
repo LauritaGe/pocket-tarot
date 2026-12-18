@@ -50,12 +50,14 @@ Si ya cargaste el Pocket Tarot, los pasos 1 y 2 ya los tenés hechos.
    - **ArduinoJson** (Benoit Blanchon)
 3. Abrí `radar_clima/radar_clima.ino`.
 4. En la pestaña **config.h**, completá tu Wi-Fi y el tema de ntfy. Para otra ciudad, cambiá también la latitud y la longitud (clic derecho en Google Maps), la provincia y el departamento.
-5. El `.ino` ya viene para la **Vision Master E213 V1.1**. Si tenés otra placa, cambiá la línea `EInkDisplay_...` por la que corresponda.
+5. El `.ino` ya viene para la **Vision Master E213** (V1.1 o anterior). Si tenés otra placa, cambiá la línea `EInkDisplay_...` por la que corresponda.
 6. Elegí la placa **Vision Master E213** y el puerto, y tocá **Upload**.
 
 La primera vez tarda un poco más, porque revisa todos los avisos publicados por el SMN.
 
 ## Si algo no anda
+
+- **La pantalla nunca cambia (queda la imagen de fábrica):** probablemente tu placa tiene la pantalla nueva (Vision Master V1.1.1). En el `.ino` cambiá `EInkDisplay_VisionMasterE213` por `EInkDisplay_VisionMasterE213V1_1`.
 
 - **Queda dado vuelta:** cambiá `#define GIRO 1` por `3` en el `.ino`.
 - **Dice "RADAR NO DISPONIBLE":** RainViewer no tenía datos para tu zona en ese momento. En Argentina el radar a veces se corta. La temperatura y las alertas siguen funcionando.

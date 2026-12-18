@@ -27,7 +27,7 @@ Las 22 cartas, el dorso y la tipografía son bitmaps en hexadecimal (`datos.h`),
 3. **Instalá la librería de la pantalla:** en *Tools → Manage Libraries*, buscá **heltec-eink-modules** (de Todd Herbert) e instalala.
    Si no aparece, bajá el ZIP desde github.com/todd-herbert/heltec-eink-modules y agregalo con *Sketch → Include Library → Add .ZIP Library*.
 4. **Abrí** `pocket_tarot/pocket_tarot.ino`. Los otros dos archivos se abren solos en pestañas.
-5. **Placa:** el `.ino` ya viene para la **Vision Master E213 V1.1**. Si tenés otra (V1.0 o una Wireless Paper), cambiá la línea `EInkDisplay_...` por la que corresponda, que están listadas abajo de esa.
+5. **Placa:** el `.ino` ya viene para la **Vision Master E213** (V1.1 o anterior). Si tenés otra (V1.0 o una Wireless Paper), cambiá la línea `EInkDisplay_...` por la que corresponda, que están listadas abajo de esa.
 6. **Conectá la placa**, elegí en *Tools → Board* la **Vision Master E213** y el puerto en *Tools → Port*.
 7. Tocá **Upload** (la flecha →).
    Si falla al subir: mantené apretado **BOOT**, tocá **RST**, soltá BOOT y volvé a intentar.
@@ -35,6 +35,8 @@ Las 22 cartas, el dorso y la tipografía son bitmaps en hexadecimal (`datos.h`),
 Al terminar aparece *POCKET TAROT*, después *HOLA*, y queda esperando el botón **21**.
 
 ## Si algo no anda
+
+- **La pantalla nunca cambia (queda la imagen de fábrica):** probablemente tu placa tiene la pantalla nueva (Vision Master V1.1.1). En el `.ino` cambiá `EInkDisplay_VisionMasterE213` por `EInkDisplay_VisionMasterE213V1_1`.
 
 - **La pantalla queda dada vuelta:** en el `.ino` cambiá `#define GIRO 0` por `2`.
 - **No hace nada al apretar:** apretá **RST** una vez para reiniciar.

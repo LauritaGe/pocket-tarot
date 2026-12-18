@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────
 //  POCKET TAROT — los 22 Arcanos Mayores en tinta electrónica
-//  Placa: Heltec Vision Master E213 V1.1 (ESP32-S3 + e-ink 2.13", 122 x 250)
+//  Placa: Heltec Vision Master E213 (ESP32-S3 + e-ink 2.13", 122 x 250)
 //
 //  Toque corto en el botón: carta → relato → otra carta
 //  Mantener apretado:       vuelve al inicio
@@ -14,10 +14,10 @@
 #include "driver/rtc_io.h"
 #include "pantalla.h"
 
-// ▸ Placa: Heltec Vision Master E213 V1.1 (lo dice la serigrafía de atrás)
-EInkDisplay_VisionMasterE213V1_1 display;
-// Si tenés otra placa, usá una de estas en lugar de la de arriba:
-// EInkDisplay_VisionMasterE213 display;        // Vision Master E213 V1.0
+// ▸ Placa: Heltec Vision Master E213 (V1.1 o anterior)
+EInkDisplay_VisionMasterE213 display;
+// Si la pantalla no cambia nunca, probá con una de estas en lugar de la de arriba:
+// EInkDisplay_VisionMasterE213V1_1 display;    // Vision Master E213 V1.1.1 (pantalla E0213A367)
 // EInkDisplay_WirelessPaperV1_1 display;       // Wireless Paper V1.1
 // EInkDisplay_WirelessPaperV1_1_1 display;     // Wireless Paper V1.1.1
 

@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────
 //  RADAR DEL CLIMA — adorno de tinta electrónica para la heladera
-//  Placa: Heltec Vision Master E213 V1.1 (ESP32-S3 + e-ink 2.13", 250 x 122)
+//  Placa: Heltec Vision Master E213 (ESP32-S3 + e-ink 2.13", 250 x 122)
 //
 //  · Radar de lluvia de la zona (RainViewer) y temperatura (Open-Meteo)
 //  · Alertas oficiales del SMN para tu departamento: la pantalla pasa a
@@ -27,10 +27,10 @@
 #include "decodificar.h"
 #include "alertas.h"
 
-// ▸ Placa: Heltec Vision Master E213 V1.1 (lo dice la serigrafía de atrás)
-EInkDisplay_VisionMasterE213V1_1 display;
-// Si tenés otra placa, usá una de estas en lugar de la de arriba:
-// EInkDisplay_VisionMasterE213 display;        // Vision Master E213 V1.0
+// ▸ Placa: Heltec Vision Master E213 (V1.1 o anterior)
+EInkDisplay_VisionMasterE213 display;
+// Si la pantalla no cambia nunca, probá con una de estas en lugar de la de arriba:
+// EInkDisplay_VisionMasterE213V1_1 display;    // Vision Master E213 V1.1.1 (pantalla E0213A367)
 // EInkDisplay_WirelessPaperV1_1 display;       // Wireless Paper V1.1
 // EInkDisplay_WirelessPaperV1_1_1 display;     // Wireless Paper V1.1.1
 
