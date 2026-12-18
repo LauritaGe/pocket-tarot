@@ -32,25 +32,55 @@ RTC_DATA_ATTR uint8_t carta = 0;
 RTC_DATA_ATTR bool invertida = false;
 
 // Manda el framebuffer completo a la pantalla
-void mostrar() {
+#define LIMPIAR_CADA 8      // cada cuántos cambios suaves hace un refresco completo (con parpadeo)
+                            // para borrar los restos. Más alto = parpadea menos; 0 = siempre completo
+
+RTC_DATA_ATTR uint8_t anterior[sizeof pt::fb];   // lo que quedó en pantalla al dormir
+RTC_DATA_ATTR bool    hayAnterior = false;
+RTC_DATA_ATTR uint8_t cambios = 0;
+bool listoRapido = false;                        // ¿la pantalla ya sabe qué tiene dibujado?
+
+void enviar(const uint8_t *img) {
   display.clearMemory();
-  display.drawBitmap(0, 0, pt::fb, pt::FW, pt::FH, BLACK, WHITE);
+  display.drawBitmap(0, 0, img, pt::FW, pt::FH, BLACK, WHITE);
   display.update();
+}
+
+// Refresco completo: imagen bien limpia, pero parpadea
+void mostrar() {
+  if (listoRapido) { display.fastmodeOff(); listoRapido = false; }
+  enviar(pt::fb);
+  memcpy(anterior, pt::fb, sizeof anterior); hayAnterior = true;
+  cambios = 0;
+}
+
+// Refresco suave: cambia sin parpadear (cada LIMPIAR_CADA cambios hace uno completo)
+void suave() {
+  if (!hayAnterior || LIMPIAR_CADA == 0 || cambios >= LIMPIAR_CADA) { mostrar(); return; }
+  if (!listoRapido) {
+    // Al despertar la pantalla no recuerda qué tenía: le volvemos a pasar
+    // la imagen que ya se ve (no cambia nada a la vista) para que el
+    // refresco rápido sepa desde dónde parte.
+    display.fastmodeOn();
+    enviar(anterior);
+    listoRapido = true;
+  }
+  enviar(pt::fb);
+  memcpy(anterior, pt::fb, sizeof anterior);
+  cambios++;
 }
 
 // Animación de barajado con refresco rápido
 void barajar() {
   const int8_t pasos[] = {-22, 16, -10, 5};
-  // Primer cuadro con refresco completo: borra los restos de la pantalla
-  // anterior (al despertar, el refresco rápido no sabe qué había antes)
   pt::pantallaBarajando(0, 0);
-  mostrar();
-  display.fastmodeOn();
+  suave();
+  if (!listoRapido) { display.fastmodeOn(); listoRapido = true; }
   for (int k = 0; k < 4; k++) {
     pt::pantallaBarajando(pasos[k], k);
-    mostrar();
+    enviar(pt::fb);                 // cuadros de la animación: siempre rápidos
+    memcpy(anterior, pt::fb, sizeof anterior);
   }
-  display.fastmodeOff();   // la carta sale con refresco completo: imagen limpia
 }
 
 void sacarCarta() {
@@ -58,7 +88,7 @@ void sacarCarta() {
   carta = esp_random() % 22;
   invertida = esp_random() & 1;
   pt::pantallaCarta(carta, invertida);
-  mostrar();
+  suave();
   estado = 1;
 }
 
@@ -128,7 +158,7 @@ void setup() {
       pt::pantallaInicio(); mostrar();
     }
   } else if (estado == 1) {
-    pt::pantallaRelato(carta, invertida); mostrar();
+    pt::pantallaRelato(carta, invertida); suave();
     estado = 2;
   } else {
     sacarCarta();
