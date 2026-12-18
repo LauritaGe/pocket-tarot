@@ -23,6 +23,9 @@ uint8_t fb[ROWB * FH];                   // 1 = tinta negra
 int ultimaY = 0;                         // para las pruebas: hasta dónde llegó el texto
 
 // ─── Primitivas ─────────────────────────────────────────
+#ifndef NEGRITA
+#define NEGRITA 1   // 1 = trazos más gruesos (se ve más oscuro), 0 = finitos como antes
+#endif
 inline void clear() { memset(fb, 0, sizeof fb); }
 inline void px(int x, int y, bool v = true) {
   if (x < 0 || y < 0 || x >= FW || y >= FH) return;
@@ -45,7 +48,10 @@ void blit(const uint8_t *bmp, int w, int h, int x0, int y0) {
   int rb = (w + 7) / 8;
   for (int y = 0; y < h; y++)
     for (int x = 0; x < w; x++)
-      if (pgm_read_byte(bmp + y * rb + (x >> 3)) & (0x80 >> (x & 7))) px(x0 + x, y0 + y);
+      if (pgm_read_byte(bmp + y * rb + (x >> 3)) & (0x80 >> (x & 7))) {
+        px(x0 + x, y0 + y);
+        if (NEGRITA && x + 1 < w) px(x0 + x + 1, y0 + y);   // engrosa el dibujo
+      }
 }
 // Gira 180° una zona (para las cartas invertidas)
 void rotar180(int x0, int y0, int x1, int y1) {
@@ -60,7 +66,8 @@ void rotar180(int x0, int y0, int x1, int y1) {
 }
 
 // ─── Texto (UTF-8, para tildes y Ñ) ─────────────────────
-const int ADV = 6;
+// Las letras chicas (esc 1) van en negrita; las grandes (esc 2) ya tienen trazo de 2 px
+inline int paso(int esc) { return esc == 1 ? 6 + NEGRITA : 6 * esc; }
 uint16_t sigCP(const char *&p) {
   uint8_t c = *p++;
   if (c < 0x80) return c;
@@ -69,7 +76,7 @@ uint16_t sigCP(const char *&p) {
   return ' ';
 }
 int largo(const char *s) { int n = 0; while (*s) { sigCP(s); n++; } return n; }
-int anchoTexto(const char *s, int esc) { int n = largo(s); return n ? n * ADV * esc - esc : 0; }
+int anchoTexto(const char *s, int esc) { int n = largo(s); return n ? n * paso(esc) - esc : 0; }
 const Glifo *glifo(uint16_t cp) {
   for (int i = 0; i < FUENTE_N; i++) if (FUENTE[i].cp == cp) return &FUENTE[i];
   return glifo(' ');
@@ -78,12 +85,14 @@ void letra(uint16_t cp, int x0, int y0, int esc) {
   const Glifo *g = glifo(cp);
   for (int r = 0; r < 10; r++) {
     uint8_t fila = pgm_read_byte(&g->f[r]);
-    for (int b = 0; b < 5; b++)
+    bool neg = NEGRITA && esc == 1;
+    if (neg) fila |= fila >> 1;
+    for (int b = 0; b < 5 + neg; b++)
       if (fila & (0x80 >> b)) fillRect(x0 + b * esc, y0 + r * esc, x0 + b * esc + esc - 1, y0 + r * esc + esc - 1);
   }
 }
 void texto(const char *s, int x, int y, int esc = 1) {
-  while (*s) { letra(sigCP(s), x, y, esc); x += ADV * esc; }
+  while (*s) { letra(sigCP(s), x, y, esc); x += paso(esc); }
 }
 void centrar(const char *s, int y, int esc = 1) { texto(s, (FW - anchoTexto(s, esc)) / 2, y, esc); }
 
@@ -142,9 +151,10 @@ void pantallaInicio() {
   clear(); dorso();
   centrar("HOLA", 152, 2);
   hline(20, FW - 21, 176);
-  centrar("LA CARTA TE ESPERA", 186);
-  centrar("PRESIONÁ EL BOTÓN", 200);
-  ultimaY = 211;
+  centrar("LA CARTA", 186);
+  centrar("TE ESPERA", 199);
+  centrar("PRESIONÁ EL BOTÓN", 218);
+  ultimaY = 229;
 }
 
 void pantallaBarajando(int dx, int paso) {
